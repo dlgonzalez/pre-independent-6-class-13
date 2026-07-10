@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Independent 6: Trends in Movies (Class 13)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Cinematic Theme Colors */
+            --bg-base: #0a0a0a;      /* Pitch black / Film strip background */
+            --bg-surface: #171717;   /* Very dark grey for cards */
+            --bg-surface-alt: #262626;
+            
+            --accent-main: #eab308;  /* Oscar Gold */
+            --accent-hover: #ca8a04;
+            --accent-light: rgba(234, 179, 8, 0.15);
+            
+            --theater-red: #dc2626;  /* Theater Curtain Red */
+            --theater-red-hover: #b91c1c;
+            
+            --text-primary: #f5f5f5; /* Off-white for readability */
+            --text-secondary: #a3a3a3; /* Neutral grey */
+            --text-muted: #737373;
+            
+            --border-color: #3f3f46;
+            
+            --success: #22c55e;
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --info: #3b82f6;
+            --info-bg: rgba(59, 130, 246, 0.15);
+            
+            --radius-md: 4px; /* Sharper corners for a film frame look */
+            --radius-lg: 8px;
+            --shadow-subtle: 0 8px 16px -4px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(234, 179, 8, 0.4);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-base); 
+            background-image: 
+                linear-gradient(rgba(10, 10, 10, 0.95), rgba(10, 10, 10, 0.95)),
+                url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="none"/><rect x="0" y="0" width="4" height="8" fill="%23262626"/><rect x="36" y="0" width="4" height="8" fill="%23262626"/><rect x="0" y="32" width="4" height="8" fill="%23262626"/><rect x="36" y="32" width="4" height="8" fill="%23262626"/></svg>'); /* Film strip border effect */
+            color: var(--text-primary); 
+            line-height: 1.6; 
+            padding-bottom: 4rem;
+        }
+
+        h1, h2, h3, h4, h5 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; color: var(--accent-main); line-height: 1.1; letter-spacing: 1px; }
+        header { 
+            background: linear-gradient(180deg, rgba(220,38,38,0.15) 0%, var(--bg-base) 100%); /* Subtle red glow at top */
+            padding: 4rem 1.5rem 3rem; 
+            border-bottom: 2px solid var(--theater-red);
+            position: relative;
+        }
+        .header-content { max-width: 900px; margin: 0 auto; text-align: center; }
+        .badge-level { 
+            display: inline-block; background: var(--theater-red); color: white; 
+            padding: 0.4rem 1rem; border-radius: 2px; font-size: 0.8rem; font-weight: 700; 
+            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem; border: none;
+            box-shadow: 0 0 10px rgba(220,38,38,0.5);
+        }
+        header h1 { font-size: 4rem; margin-bottom: 0.5rem; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
+        .header-meta { font-size: 1rem; color: var(--accent-main); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;}
+
+        .nav-container { 
+            position: sticky; top: 0; z-index: 100; 
+            background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color); padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .nav-tabs { 
+            max-width: 900px; margin: 0 auto; padding: 0 1.5rem;
+            display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; 
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { 
+            background: transparent; color: var(--text-muted); border: 1px solid transparent; 
+            padding: 0.6rem 1rem; border-radius: var(--radius-md); cursor: pointer; 
+            font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.9rem; 
+            white-space: nowrap; transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--text-primary); background: var(--bg-surface); }
+        .tab-btn.active { 
+            background: var(--theater-red); color: white; 
+            border-color: var(--theater-red); font-weight: 600; box-shadow: 0 0 10px rgba(220,38,38,0.4);
+        }
+
+        main { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+        .section-container { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .section-container.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { 
+            background: var(--bg-surface); border-radius: var(--radius-lg); 
+            padding: 2rem; margin-bottom: 1.5rem; border: 1px solid var(--border-color); 
+            box-shadow: var(--shadow-subtle);
+            border-top: 3px solid var(--accent-main);
+        }
+        
+        .book-badge { 
+            display: inline-flex; align-items: center; gap: 0.5rem; 
+            background: var(--bg-surface-alt); color: var(--text-primary); 
+            padding: 0.4rem 0.8rem; border-radius: var(--radius-md); 
+            font-size: 0.8rem; font-weight: 600; letter-spacing: 0.5px;
+            margin-bottom: 1.5rem; border-left: 3px solid var(--info);
+        }
+
+        .teaching-block { background: var(--info-bg); border-left: 4px solid var(--info); padding: 1.25rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 1.5rem; }
+        .teaching-block h4 { color: var(--info); font-family: 'Inter', sans-serif; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;}
+        .teaching-block p { color: var(--text-primary); margin-bottom: 0; font-size: 0.95rem; }
+
+        .pitfall-block { background: var(--error-bg); border-left: 4px solid var(--error); padding: 1.25rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 1.5rem; }
+        .pitfall-block h4 { color: #fca5a5; font-family: 'Inter', sans-serif; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;}
+        .pitfall-block p { color: var(--text-primary); margin-bottom: 0; font-size: 0.95rem; }
+
+        .btn { 
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            background: var(--bg-surface-alt); color: var(--text-primary); 
+            border: 1px solid var(--border-color); padding: 0.75rem 1.5rem; border-radius: var(--radius-md); 
+            font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn:hover { background: #475569; }
+        .btn-accent { background: var(--theater-red); color: white; border-color: var(--theater-red); }
+        .btn-accent:hover { background: var(--theater-red-hover); box-shadow: 0 0 15px rgba(220,38,38,0.4); }
+        
+        .external-link-card {
+            display: flex; flex-direction: column; gap: 1rem;
+            background: rgba(59, 130, 246, 0.05); border: 1px dashed var(--info);
+            padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .quiz-row { 
+            display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; 
+            padding: 1rem; background: var(--bg-base); border-radius: var(--radius-md); border: 1px solid var(--border-color);
+        }
+        @media(min-width: 768px) { .quiz-row { flex-direction: row; align-items: center; justify-content: space-between; } }
+        
+        .inline-select { 
+            background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--accent-main); 
+            padding: 0.5rem 1rem; border-radius: var(--radius-md); font-family: 'Inter', sans-serif; 
+            font-weight: 600; font-size: 0.95rem; outline: none; cursor: pointer; width: 100%; max-width: 300px;
+        }
+        .inline-select:focus { border-color: var(--accent-main); }
+        .inline-select.correct { border-color: var(--success); color: var(--success); background: var(--success-bg); }
+        .inline-select.incorrect { border-color: var(--error); color: #fca5a5; background: var(--error-bg); }
+
+        textarea, input[type="text"] { 
+            width: 100%; background: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary);
+            padding: 1rem; border-radius: var(--radius-md); font-family: 'Inter', sans-serif; font-size: 0.95rem; 
+            resize: vertical; outline: none; transition: border-color 0.2s; margin-bottom: 1rem;
+        }
+        textarea:focus, input[type="text"]:focus { border-color: var(--accent-main); }
+        
+        .feedback-banner { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); font-weight: 500; display: none; font-size: 0.95rem; }
+        .feedback-banner.success { display: block; background: var(--success-bg); color: #6ee7b7; border: 1px solid var(--success); }
+        .feedback-banner.error { display: block; background: var(--error-bg); color: #fca5a5; border: 1px solid var(--error); }
+        .feedback-banner.info { display: block; background: var(--info-bg); color: #93c5fd; border: 1px solid var(--info); }
+
+        .grammar-box { background: var(--bg-base); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;}
+        .grammar-formula { display: inline-block; background: var(--bg-surface-alt); padding: 0.2rem 0.6rem; border-radius: 4px; color: var(--accent-main); font-family: monospace; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;}
+        .highlight { color: var(--accent-main); font-weight: 700; }
+
+        details { background: var(--bg-base); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 1rem; }
+        summary { padding: 1rem; font-weight: 600; cursor: pointer; outline: none; list-style-type: none; display: flex; justify-content: space-between; align-items: center; color: var(--accent-main); }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: '▼'; font-size: 0.8rem; transition: transform 0.2s; }
+        details[open] summary::after { transform: rotate(180deg); }
+        details .details-content { padding: 1rem; border-top: 1px solid var(--border-color); color: var(--text-secondary); }
+
+        .api-simulator { background: #020617; border: 1px solid var(--border-color); border-left: 4px solid var(--accent-main); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 1.5rem; display: none; font-family: monospace; color: #a5b4fc; }
+        .spinner { display: inline-block; width: 1.2rem; height: 1.2rem; border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; border-top-color: var(--accent-main); animation: spin 1s linear infinite; vertical-align: middle; margin-right: 0.5rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .sub-alert { background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%); border: 1px solid #ef4444; padding: 2rem; border-radius: var(--radius-lg); text-align: center; margin-bottom: 2rem; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.2); }
+        .sub-alert h2 { color: #fecaca; margin-bottom: 0.5rem; font-family: 'Inter', sans-serif; font-size: 1.5rem;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <span class="badge-level">Pre-Independent 6 • Unit 12</span>
+            <h1>Trends in Movies</h1>
+            <div class="header-meta">
+                Class 13 • Cinematography Vocab & Emphatic Structures • Adult Learning Module
+            </div>
+        </div>
+    </header>
+
+    <div class="nav-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('phase1', this)">1. Activation & Vocab</button>
+            <button class="tab-btn" onclick="switchTab('phase2', this)">2. External Listening</button>
+            <button class="tab-btn" onclick="switchTab('phase3', this)">3. Grammar Clinic</button>
+            <button class="tab-btn" onclick="switchTab('phase4', this)">4. Guided Syntax</button>
+            <button class="tab-btn" onclick="switchTab('phase5', this)">5. The Director's Pitch 🎬</button>
+            <button class="tab-btn" onclick="switchTab('phase6', this)">6. Studio Review</button>
+        </div>
+    </div>
+
+    <main>
+        <section id="phase1" class="section-container active">
+            
+            <div class="card" style="background: linear-gradient(135deg, var(--bg-surface) 0%, #0a0a0a 100%); border-color: var(--theater-red); border-top: 4px solid var(--theater-red);">
+                <h2>🎬 Class Objectives & Agenda</h2>
+                <p style="margin-top: 0.5rem;">Today we explore the cinematic world. By the end of this session, you will:</p>
+                <ul style="margin-left: 1.5rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    <li>Master professional film industry vocabulary (CGI, cinematography, screenplay).</li>
+                    <li>Utilize external resources to practice English listening autonomy.</li>
+                    <li>Employ advanced emphatic grammar (double comparatives, emphatic 'do').</li>
+                    <li><strong>Important:</strong> Prepare a formal movie review presentation to deliver orally with your substitute teacher during the final 30 minutes of class.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="book-badge">📘 Unit 12: Vocabulary A (Expanded)</div>
+                <h2>Phase 1: Cinematic Terminology</h2>
+                <p>Before we analyze trends, we need the right vocabulary. Let's master the 10 core terms from your textbook.</p>
+
+                <div class="teaching-block">
+                    <h4>💡 Pro-Tip: Industry Jargon</h4>
+                    <p>Words like <em>blockbuster</em> and <em>franchise</em> are frequently used in business contexts outside of movies. For example, "That new product was a blockbuster for the company."</p>
+                </div>
+
+                <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Match the Definitions (10 Items)</h3>
+                <div id="vocab-container">
+                    <!-- Injected via JS -->
+                </div>
+                <button class="btn btn-accent" style="margin-top: 1rem;" onclick="checkVocab()">Verify Terminology</button>
+                <div id="vocab-feedback" class="feedback-banner"></div>
+            </div>
+
+            <div class="card">
+                <h2>External Practice: Visualizing the Vocab</h2>
+                <p>Now that you know the definitions, let's practice identifying them visually and contextually.</p>
+                
+                <div class="external-link-card">
+                    <h3 style="color: var(--info); font-family: 'Inter', sans-serif;">Step 1: Educaplay Visual Drill</h3>
+                    <p>Complete this interactive vocabulary game to lock in your memory.</p>
+                    <a href="https://www.educaplay.com/learning-resources/13871912-film_vocabulary.html" target="_blank" class="btn btn-accent" style="align-self: center;">Launch Educaplay Exercise ↗</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="phase2" class="section-container">
+            <div class="card">
+                <div class="book-badge">📘 Independent Practice Phase</div>
+                <h2>Phase 2: Descriptive Listening</h2>
+                <p>In this phase, you will work independently using external platforms to build your descriptive skills and listening comprehension.</p>
+
+                <div class="external-link-card" style="border-color: #8b5cf6; background: rgba(139, 92, 246, 0.05);">
+                    <h3 style="color: #c4b5fd; font-family: 'Inter', sans-serif;">Task 1: How to Describe a Film</h3>
+                    <p>Since you are working solo today, read through this guide on Blair English. Pay special attention to adjectives used to describe plot and acting. You will need these for your presentation later!</p>
+                    <a href="https://www.blairenglish.com/exercises/social/exercises/describing_films/describing_films.html" target="_blank" class="btn" style="align-self: center; background: #8b5cf6; color: white; border:none;">Open Blair English Guide ↗</a>
+                </div>
+
+                <div class="external-link-card" style="border-color: #10b981; background: rgba(16, 185, 129, 0.05);">
+                    <h3 style="color: #6ee7b7; font-family: 'Inter', sans-serif;">Task 2: Autonomous Listening</h3>
+                    <p>Go to the <em>Listen in English</em> directory. <strong>Choose ANY movie scene that interests you.</strong> Complete the listening exercises provided on their page.</p>
+                    <a href="https://www.listeninenglish.com/" target="_blank" class="btn" style="align-self: center; background: #10b981; color: #064e3b; border:none;">Browse Movie Audio Clips ↗</a>
+                </div>
+                
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.2rem;">Listening Accountability Log</h3>
+                <p>After completing Task 2, fill out this log. You will share this briefly with the class when the substitute teacher arrives.</p>
+                
+                <input type="text" placeholder="Title of the movie you listened to..." id="log-title">
+                <textarea rows="3" placeholder="Write a 2-sentence summary of what happened in the scene..." id="log-summary"></textarea>
+                <input type="text" placeholder="List 2 new words or phrases you learned from the audio..." id="log-words">
+            </div>
+        </section>
+
+        <section id="phase3" class="section-container">
+            <div class="card">
+                <div class="book-badge">📘 Unit 12: Grammar A</div>
+                <h2>Phase 3: Creating Emphasis</h2>
+                <p>When analyzing art or movies, we often need to emphasize our opinions or highlight dramatic changes. We use three specific structures to do this.</p>
+
+                <div class="grammar-box">
+                    <h4 style="color: #93c5fd; margin-bottom: 0.5rem;">1. Double Comparative (Cause & Effect)</h4>
+                    <p>Used to show that one change directly causes another change.</p>
+                    <div class="grammar-formula">The + comparative, the + comparative</div>
+                    <p style="margin-top: 0.5rem; font-style: italic;">"<span class="highlight">The better</span> the technology gets, <span class="highlight">the more successful</span> superhero movies are."</p>
+                </div>
+
+                <div class="grammar-box">
+                    <h4 style="color: #93c5fd; margin-bottom: 0.5rem;">2. Repeated Comparative (Continuous Change)</h4>
+                    <p>Used to emphasize an ongoing increase or decrease in a trend.</p>
+                    <div class="grammar-formula">Comparative + and + comparative</div>
+                    <p style="margin-top: 0.5rem; font-style: italic;">"<span class="highlight">More and more</span> people are streaming movies on their phones."</p>
+                </div>
+
+                <div class="grammar-box">
+                    <h4 style="color: #93c5fd; margin-bottom: 0.5rem;">3. Emphatic Do / Does / Did (Contrasting Idea)</h4>
+                    <p>Used to strongly contrast a negative statement with a positive reality, or to correct a misunderstanding.</p>
+                    <div class="grammar-formula">Subject + do/does/did + Base Verb</div>
+                    <p style="margin-top: 0.5rem; font-style: italic;">"I don't usually like horror movies, but I <span class="highlight">do like</span> psychological thrillers."</p>
+                </div>
+
+                <div class="pitfall-block">
+                    <h4>⚠️ Grammar Pitfall</h4>
+                    <p>When using emphatic <em>did</em> for the past tense, the main verb <strong>MUST</strong> return to its base form. <br>
+                    ❌ <em>Wrong:</em> I did liked the movie.<br>
+                    ✅ <em>Correct:</em> I <span style="font-weight:bold; color:white;">did like</span> the movie.</p>
+                </div>
+
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.2rem;">Syntax Selector (15 Items)</h3>
+                <p>Select the correct phrase to complete the emphatic structure based on the context.</p>
+                
+                <div id="grammar-container">
+                    <!-- Injected via JS -->
+                </div>
+                <button class="btn btn-accent" style="margin-top: 1.5rem;" onclick="checkGrammar()">Verify Syntax</button>
+                <div id="grammar-feedback" class="feedback-banner"></div>
+            </div>
+        </section>
+
+        <section id="phase4" class="section-container">
+            <div class="card">
+                <div class="book-badge">📘 Unit 12: Grammar B & Pronunciation</div>
+                <h2>Phase 4: Productive Bridge</h2>
+                <p>Before you draft your final presentation, prove you can construct these emphatic sentences yourself. Rewrite the following plain sentences to create emphasis.</p>
+
+                <div class="quiz-row" style="display: block;">
+                    <p style="margin-bottom: 0.5rem;"><strong>1. Double Comparative:</strong> More movies are available on the internet. I go to theaters less.</p>
+                    <input type="text" id="gp-1" placeholder="The more movies... , the less...">
+                </div>
+
+                <div class="quiz-row" style="display: block;">
+                    <p style="margin-bottom: 0.5rem;"><strong>2. Repeated Comparative:</strong> There is a lot less variety in types of movies these days.</p>
+                    <input type="text" id="gp-2" placeholder="There is less and...">
+                </div>
+
+                <div class="quiz-row" style="display: block;">
+                    <p style="margin-bottom: 0.5rem;"><strong>3. Emphatic Do:</strong> I don't usually go to the theater, but I enjoy seeing sci-fi on a big screen.</p>
+                    <input type="text" id="gp-3" placeholder="I don't... , but I do...">
+                </div>
+
+                <div class="teaching-block" style="border-left-color: var(--accent-main); background: var(--accent-light); margin-top: 2rem;">
+                    <h4 style="color: var(--accent-main);">🗣️ Pronunciation Prep: Emphatic Stress</h4>
+                    <p>When you speak these sentences out loud, your voice must heavily stress the contrasting auxiliary verb. Practice saying this aloud:<br><br>
+                    "I'm not going to see the sci-fi movie, but I <strong>AM</strong> going to see the horror movie!"</p>
+                </div>
+
+                <button class="btn btn-accent" onclick="checkGuided()">Self-Check Structures</button>
+                <div id="guided-feedback" class="feedback-banner"></div>
+            </div>
+        </section>
+
+        <section id="phase5" class="section-container">
+            <div class="sub-alert">
+                <h2>🚨 SCHEDULE ALERT 🚨</h2>
+                <p style="font-size: 1.1rem; color: #f87171; max-width: 600px; margin: 0 auto;">In the final 30 minutes of today's class, a substitute teacher will be joining you. You will NOT be writing a review to submit; instead, you will **present your movie review orally** to the class.</p>
+            </div>
+
+            <div class="card">
+                <div class="book-badge">📘 Unit 12: Writing A-C (Adapted for Speaking)</div>
+                <h2>Phase 5: The Critic's Monologue</h2>
+                <p>Use this time to draft your presentation script. You will speak for approximately 2 minutes about a movie you have seen recently.</p>
+
+                <details>
+                    <summary>📖 Read the Target Model: Bohemian Rhapsody Review</summary>
+                    <div class="details-content">
+                        <p><em>Bohemian Rhapsody</em> tells the story of the band Queen and its lead singer Freddie Mercury. The band formed in 1971. They had great success with songs like "Bohemian Rhapsody" and "We Are the Champions," but the band broke up when Mercury decided to start a solo career. The band reunited for the Live Aid concert in 1985. Mercury died in 1991, but Queen's music is still popular today.</p>
+                        <p><em>Bohemian Rhapsody</em> is more of a story about a person's life than a story about a band. The saying "The bigger they are, the harder they fall" describes what can happen to a person who becomes one of the most famous people in the world. The movie follows Freddie Mercury from the beginning of his career and lets the audience see that fame can be wonderful and terrible at the same time. <span class="highlight">The more famous Mercury became, the unhappier he was.</span> This is a story that could happen to anyone at any time.</p>
+                        <p>All of the acting in <em>Bohemian Rhapsody</em> is excellent, but the main actor, Rami Malek, is definitely the star. He seems to actually become Freddie Mercury in the movie. He moves and dances exactly like the real Freddie Mercury. Malek makes the audience feel what it was like to be Freddie Mercury—his sadness, his creative energy, and his love of music.</p>
+                        <p>The most amazing cinematography in <em>Bohemian Rhapsody</em> is at the end of the movie, with the Live Aid concert scene. The scene was shot in an exact replica of Wembley Stadium in London, and it looks exactly like a real concert. How did they get 70,000 people for the concert audience? They didn't. They hired 2,000 extras and used <span class="highlight">computer-generated imagery (CGI)</span> to make them look like 70,000. Of course, the other incredible thing about this movie was the <span class="highlight">soundtrack</span>. I didn't know Queen well, but I <span class="highlight">did buy</span> their album after leaving the theater!</p>
+                    </div>
+                </details>
+
+                <h3 style="font-size: 1.2rem; margin-bottom: 1rem; margin-top: 1.5rem;">Presentation Architect</h3>
+                <p>Draft your script in the box below. When the substitute arrives, you will read/reference this script.</p>
+                
+                <div style="background: var(--bg-base); padding: 1rem; border-radius: var(--radius-md); border: 1px dashed var(--border-color); margin-bottom: 1rem;">
+                    <h4 style="color: var(--accent-main); margin-bottom: 0.5rem; font-size: 0.95rem;">📋 Required Checklist:</h4>
+                    <ul style="margin-left: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                        <li><strong>Introduction:</strong> Name, Genre, Director, Year.</li>
+                        <li><strong>Plot Summary:</strong> 2-3 sentences about the setting and story (No spoilers!).</li>
+                        <li><strong>Vocabulary:</strong> Use at least 3 terms from Phase 1 (e.g., CGI, soundtrack, acting, screenplay).</li>
+                        <li><strong>Grammar Requirement:</strong> Use at least ONE Double Comparative (The more... the more...) AND ONE Emphatic DO/DID.</li>
+                    </ul>
+                </div>
+
+                <textarea id="final-script" rows="12" placeholder="Start drafting your presentation script here...
+Hello everyone. Today I want to talk about the movie..."></textarea>
+            </div>
+        </section>
+
+        <section id="phase6" class="section-container">
+            <div class="card">
+                <h2>Phase 6: AI Script Review</h2>
+                <p>Before the substitute teacher arrives, let the AI Coach analyze your script to ensure you hit the target grammar and vocabulary requirements.</p>
+                
+                <button class="btn btn-accent" style="width: 100%; padding: 1rem;" onclick="runAICheck()">Analyze My Script</button>
+
+                <div id="api-simulator" class="api-simulator">
+                    <div id="api-loading">
+                        <span class="spinner"></span> Analyzing script parameters, vocabulary density, and syntax structures...
+                    </div>
+                    <div id="api-response" style="display: none; margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.section-container').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const vocabData = [
+            { term: "hand-held camera", def: "e. a camera you hold in your hands", opts: ["e. a camera you hold in your hands", "g. to record movie scenes", "c. the art of filming movies"] },
+            { term: "special effects", def: "f. images or sounds created artificially", opts: ["j. computer software for visuals", "f. images or sounds created artificially", "a. the story or script"] },
+            { term: "franchise", def: "h. a set of movies about the same group", opts: ["d. a very successful movie", "h. a set of movies about the same group", "i. recording of the music"] },
+            { term: "shoot", def: "g. to record movie scenes", opts: ["g. to record movie scenes", "b. to send video over internet", "e. a camera you hold in your hands"] },
+            { term: "stream", def: "b. to send video over internet", opts: ["b. to send video over internet", "a. the story or script", "d. a very successful movie"] },
+            { term: "cinematography", def: "c. the art of filming movies", opts: ["c. the art of filming movies", "f. images or sounds created artificially", "j. computer software for visuals"] },
+            { term: "CGI", def: "j. computer software for visuals", opts: ["j. computer software for visuals", "h. a set of movies about the same group", "f. images or sounds created artificially"] },
+            { term: "blockbuster", def: "d. a very successful movie", opts: ["d. a very successful movie", "a. the story or script", "i. recording of the music"] },
+            { term: "screenplay", def: "a. the story or script", opts: ["a. the story or script", "c. the art of filming movies", "g. to record movie scenes"] },
+            { term: "soundtrack", def: "i. recording of the music", opts: ["i. recording of the music", "b. to send video over internet", "e. a camera you hold in your hands"] }
+        ];
+
+        function initVocab() {
+            const container = document.getElementById('vocab-container');
+            let html = '';
+            vocabData.forEach((item, index) => {
+                let optionsHtml = `<option value="">Select definition...</option>` + 
+                                  item.opts.sort(() => Math.random() - 0.5).map(o => `<option value="${o}">${o}</option>`).join('');
+                html += `
+                    <div class="quiz-row">
+                        <span style="font-weight: 600; min-width: 150px;">${index + 1}. ${item.term}</span>
+                        <select id="v-${index}" class="inline-select">${optionsHtml}</select>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkVocab() {
+            let score = 0;
+            vocabData.forEach((item, index) => {
+                const sel = document.getElementById(`v-${index}`);
+                sel.classList.remove('correct', 'incorrect');
+                if(sel.value === item.def) {
+                    score++;
+                    sel.classList.add('correct');
+                } else {
+                    sel.classList.add('incorrect');
+                }
+            });
+            
+            const feed = document.getElementById('vocab-feedback');
+            feed.className = score === 10 ? "feedback-banner success" : "feedback-banner error";
+            feed.innerHTML = score === 10 ? `✅ Perfect 10/10! You speak the language of Hollywood.` : `❌ Score: ${score}/10. Review the items highlighted in red.`;
+        }
+
+        const grammarData = [
+            { text: "1. The higher the budget, ___ special effects they use.", ans: "the more", opts: ["more", "the more", "mostly"] },
+            { text: "2. People are watching ___ movies on their phones.", ans: "more and more", opts: ["more and more", "the more", "much and much"] },
+            { text: "3. I thought I would hate the movie, but I ___ enjoy the acting.", ans: "did", opts: ["did", "do", "does"] },
+            { text: "4. ___ older actors get, the fewer action roles they are offered.", ans: "The", opts: ["The", "More", "As"] },
+            { text: "5. CGI technology is getting ___ realistic every year.", ans: "more and more", opts: ["more and more", "the more", "most"] },
+            { text: "6. She doesn't write screenplays, but she ___ compose soundtracks.", ans: "does", opts: ["do", "did", "does"] },
+            { text: "7. The longer the franchise continues, ___ confusing the story gets.", ans: "the more", opts: ["more", "the most", "the more"] },
+            { text: "8. Theaters are becoming ___ expensive.", ans: "more and more", opts: ["more and more", "much more", "the more"] },
+            { text: "9. We didn't like the CGI, but we ___ love the music.", ans: "did", opts: ["did", "do", "does"] },
+            { text: "10. The scarier the movie, ___ I like it!", ans: "the less", opts: ["less", "the less", "least"] },
+            { text: "11. Independent films are winning ___ awards lately.", ans: "more and more", opts: ["more and more", "the more", "many and many"] },
+            { text: "12. He claims he hates rom-coms, but he ___ watch them secretly.", ans: "does", opts: ["do", "does", "did"] },
+            { text: "13. The harder the directors work, ___ successful the premiere is.", ans: "the more", opts: ["more", "the more", "most"] },
+            { text: "14. Streaming platforms are releasing ___ original movies.", ans: "more and more", opts: ["the more", "more and more", "most and most"] },
+            { text: "15. I didn't understand the plot, but I ___ appreciate the cinematography.", ans: "did", opts: ["do", "does", "did"] }
+        ];
+
+        function initGrammar() {
+            const container = document.getElementById('grammar-container');
+            let html = '';
+            grammarData.forEach((item, index) => {
+                let optionsHtml = `<option value="">---</option>` + item.opts.map(o => `<option value="${o}">${o}</option>`).join('');
+                let sentence = item.text.replace('___', `<select id="g-${index}" class="inline-select" style="max-width: 150px; padding: 0.2rem;">${optionsHtml}</select>`);
+                html += `
+                    <div style="margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); font-size: 0.95rem;">
+                        ${sentence}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkGrammar() {
+            let score = 0;
+            grammarData.forEach((item, index) => {
+                const sel = document.getElementById(`g-${index}`);
+                sel.classList.remove('correct', 'incorrect');
+                if(sel.value === item.ans) {
+                    score++;
+                    sel.classList.add('correct');
+                } else {
+                    sel.classList.add('incorrect');
+                }
+            });
+            const feed = document.getElementById('grammar-feedback');
+            feed.className = score === 15 ? "feedback-banner success" : "feedback-banner error";
+            feed.innerHTML = score === 15 ? `✅ Excellent! You understand how to create emphasis.` : `❌ Score: ${score}/15. Remember the formulas in the boxes above!`;
+        }
+
+        function checkGuided() {
+            const ans1 = document.getElementById('gp-1').value.toLowerCase();
+            const ans2 = document.getElementById('gp-2').value.toLowerCase();
+            const ans3 = document.getElementById('gp-3').value.toLowerCase();
+            const feed = document.getElementById('guided-feedback');
+            let errors = [];
+
+            if (!ans1.includes("the more") || !ans1.includes("the less")) errors.push("Q1 needs 'The more... the less...' structure.");
+            if (!ans2.includes("less and less")) errors.push("Q2 needs 'less and less' to show repeated decrease.");
+            if (!ans3.includes("i do enjoy") && !ans3.includes("i do like")) errors.push("Q3 needs emphatic 'do' + base verb (e.g., 'I do enjoy').");
+
+            if(errors.length === 0) {
+                feed.className = "feedback-banner success";
+                feed.innerHTML = "✅ Perfect structural transformations! You are ready to write your script.";
+            } else {
+                feed.className = "feedback-banner error";
+                feed.innerHTML = "❌ <strong>Syntax Errors:</strong><br>" + errors.join("<br>");
+            }
+        }
+
+        function runAICheck() {
+            const script = document.getElementById('final-script').value;
+            const apiBox = document.getElementById('api-simulator');
+            const apiLoading = document.getElementById('api-loading');
+            const apiResponse = document.getElementById('api-response');
+
+            apiBox.style.display = "block";
+            apiLoading.style.display = "block";
+            apiResponse.style.display = "none";
+
+            if (script.trim().length < 50) {
+                setTimeout(() => {
+                    apiLoading.style.display = "none";
+                    apiResponse.style.display = "block";
+                    apiResponse.innerHTML = "<span style='color: #fca5a5;'>[ERROR] Script is too short. Please draft your full presentation before requesting an analysis.</span>";
+                }, 1000);
+                return;
+            }
+
+            // Simulate Network Delay
+            setTimeout(() => {
+                apiLoading.style.display = "none";
+                apiResponse.style.display = "block";
+                
+                const s = script.toLowerCase();
+                const hasDblComp = /(the more|the better|the worse|the less).*?(the more|the better|the worse|the less)/.test(s);
+                const hasEmpDo = /( i do | he does | she does | they do | we do | i did | he did | she did | they did )/.test(s);
+                
+                const vocabWords = ['hand-held', 'special effects', 'franchise', 'shoot', 'stream', 'cinematography', 'cgi', 'blockbuster', 'screenplay', 'soundtrack'];
+                let vocabCount = 0;
+                let foundVocab = [];
+                
+                vocabWords.forEach(w => {
+                    if (s.includes(w)) { vocabCount++; foundVocab.push(w); }
+                });
+
+                let report = `>> INITIATING SCRIPT DIAGNOSTIC...\n\n`;
+                
+                report += `[VOCABULARY REQUIREMENT (3+ terms)]\n`;
+                if (vocabCount >= 3) {
+                    report += `<span style="color: #6ee7b7;">[PASS]</span> Found ${vocabCount} target terms: ${foundVocab.join(', ')}.\n\n`;
+                } else {
+                    report += `<span style="color: #fca5a5;">[FAIL]</span> Only found ${vocabCount} terms (${foundVocab.join(', ')}). Add more industry terms from Phase 1.\n\n`;
+                }
+
+                report += `[GRAMMAR REQUIREMENT 1: Double Comparative]\n`;
+                if (hasDblComp) {
+                    report += `<span style="color: #6ee7b7;">[PASS]</span> Cause & Effect emphasis detected.\n\n`;
+                } else {
+                    report += `<span style="color: #fca5a5;">[FAIL]</span> Missing 'The [comp], the [comp]' structure.\n\n`;
+                }
+
+                report += `[GRAMMAR REQUIREMENT 2: Emphatic Do/Did]\n`;
+                if (hasEmpDo) {
+                    report += `<span style="color: #6ee7b7;">[PASS]</span> Contrasting emphasis detected.\n\n`;
+                } else {
+                    report += `<span style="color: #fca5a5;">[FAIL]</span> Missing emphatic 'do/does/did' + verb.\n\n`;
+                }
+
+                report += `>> COACH RECOMMENDATION:\n`;
+                if (vocabCount >= 3 && hasDblComp && hasEmpDo) {
+                    report += `Your script meets all structural requirements. Practice reading it aloud, focusing on emphasizing the words 'DO/DID' to create contrast for your audience. Good luck with the substitute teacher!`;
+                } else {
+                    report += `Your script needs structural revisions. Please review the [FAIL] metrics above, edit your text in Phase 5, and re-run the analysis.`;
+                }
+
+                apiResponse.innerHTML = report;
+            }, 2500);
+        }
+
+        // Initialize dynamically built content
+        window.onload = () => {
+            initVocab();
+            initGrammar();
+        };
+    </script>
+</body>
+</html>
